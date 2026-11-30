@@ -1,0 +1,7 @@
+Testing Notes - Tutorial 8
+
+(a) What I tested and why: `DigitalProductTest` checks the price rule (`setPrice(-0.01)` throws `IllegalArgumentException`) and both edges of the discount rule (0 and 0.20 are accepted, -0.01 and 0.21 are rejected, and a rejected discount leaves `getDiscountedPrice()` at 9.99), `ProductServiceTest` covers the found and not-found path of `getProductById` and `deleteProduct` plus `getAllProducts`, `addProduct`, `findByName` and `getAllSummaries`, and `InMemoryProductRepositoryTest` checks `save`, `findById` and `delete` on the real repository, because these are the rules where a one-character mistake such as `>` instead of `>=` would change what users see.
+
+(b) Why the repository is mocked: In `ProductServiceTest` the `ProductRepository` is a Mockito mock, so a failing test can only point at a business rule inside `ProductService` (for example `getProductById(99L)` not throwing `ProductNotFoundException`) and never at storage code, and `verify(repository, never()).delete(any())` proves that a missing product never reaches the repository.
+
+(c) What the coverage report showed: "All Tests with Coverage" showed `ProductService` at 100% line coverage (it was about 50% before I added the `findByName` and `getAllSummaries` tests) and `InMemoryProductRepository` at 92% lines, but `Productcontroller` (30%), `GlobalExceptionHandler` (25%) and `PhysicalProduct` (57%) are still mostly untested, and my discount tests found a real bug because `applyDiscount` originally accepted 0.21 and negative rates until I added the range check.
