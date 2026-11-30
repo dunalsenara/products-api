@@ -90,4 +90,26 @@ class ProductServiceTest {
 
         verify(repository, never()).delete(any());
     }
+
+    //Extra business-rule tests
+    @Test
+    void shouldFindOnlyProductsWhoseNameContainsText() {
+        when(repository.findAll()).thenReturn(List.of(ebook, monitor));
+
+        List<Product> result = service.findByName("Monitor");
+
+        assertEquals(1, result.size());
+        assertEquals("Monitor", result.get(0).getName());
+    }
+
+    @Test
+    void shouldApplyTenPercentDiscountWhenBuildingSummaries() {
+        DigitalProduct book = new DigitalProduct(1L, "E-book", 10.00, "/dl/1", 4.2);
+        when(repository.findAll()).thenReturn(List.of(book));
+
+        List<String> summaries = service.getAllSummaries();
+
+        assertEquals(List.of("Digital: E-book | Download: /dl/1"), summaries);
+        assertEquals(9.00, book.getDiscountedPrice(), 0.001);
+    }
 }
