@@ -11,10 +11,13 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
+// Tutorial 8 - Activity 2 (Task 7)
 @ExtendWith(MockitoExtension.class)
 class ProductServiceTest {
+
     @Mock
     private ProductRepository repository;
 
@@ -29,7 +32,7 @@ class ProductServiceTest {
     // Tutorial 8 - Activity 2 (Task 8)
     @Test
     void shouldReturnAllProducts() {
-        when(repository.findAll()).thenReturn(List.of(ebook, monitor));
+        when(repository.findAll()).thenReturn(List.of(ebook, monitor));   // when the repository is asked for all, answer with this list
 
         List<Product> result = service.getAllProducts();
 
@@ -56,4 +59,35 @@ class ProductServiceTest {
                 () -> service.getProductById(99L));
     }
 
+    //Tutorial 8 - Activity 3 (Task 12): verify that save was called
+    @Test
+    void shouldSaveNewProduct() {
+        Product notes = new DigitalProduct(null, "Course notes", 4.99, "/dl/2", 1.1);
+        when(repository.save(notes)).thenReturn(notes);
+
+        Product result = service.addProduct(notes);
+
+        verify(repository).save(notes);
+        assertEquals("Course notes", result.getName());
+    }
+
+    //Tutorial 8 - Activity 3 (Task 14): the two delete tests
+    @Test
+    void shouldDeleteProductWhenFound() {
+        when(repository.findById(1L)).thenReturn(Optional.of(ebook));
+
+        service.deleteProduct(1L);
+
+        verify(repository).delete(1L);
+    }
+
+    @Test
+    void shouldNotDeleteWhenProductMissing() {
+        when(repository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(ProductNotFoundException.class,
+                () -> service.deleteProduct(99L));
+
+        verify(repository, never()).delete(any());
+    }
 }
