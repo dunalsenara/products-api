@@ -17,7 +17,7 @@ public class DigitalProduct extends Product implements Discountable {
         super(id, name, price);
         this.downloadUrl = downloadUrl;
         this.fileSizeMB = fileSizeMB;
-        applyDiscount (0.5);
+        this.discountedPrice = price;
     }
 
     // Tutorial 5 - Activity 1 (Task 4): override of getSummary().
@@ -37,8 +37,11 @@ public class DigitalProduct extends Product implements Discountable {
 
     @Override
     public void applyDiscount(double rate) {
+        // Tutorial 8 - Activity 4 (Task 17)
+        if (rate < 0 || rate > 0.20) {
+            throw new IllegalArgumentException("Discount must be between 0 and 20%");
+        }
         this.discountedPrice = getPrice() * (1 - rate);
-
     }
     @Override
     public double getDiscountedPrice() {
